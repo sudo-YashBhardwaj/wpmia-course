@@ -230,3 +230,17 @@ scripts_output_rebuttal/*.csv
 scripts_output_rebuttal/*.md
 scripts_output_rebuttal/*.json
 /.vscode
+
+# Local machine configuration and environments
+/local/
+/.env.local
+/.venv/
+/.venv-*/
+/envs/
+
+# Downloaded data, model weights, and experiment artifacts
+/data/
+/models/
+/runs/
+/outputs/
+/hf-cache/
