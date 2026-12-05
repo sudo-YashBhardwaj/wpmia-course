@@ -1,0 +1,83 @@
+{
+ "n": 760,
+ "by_M": {
+  "5": {
+   "auroc_seed_a": 0.7212880886426593,
+   "auroc_seed_b": 0.6985249307479224,
+   "within_cache_sd": 0.015925600098780128,
+   "disjoint_blocks": 40,
+   "disjoint_block_mean": 0.719963296398892,
+   "disjoint_block_sd": 0.015128075564243948,
+   "spearman_scores_a_vs_b": 0.45162805993340305
+  },
+  "10": {
+   "auroc_seed_a": 0.7640304709141275,
+   "auroc_seed_b": 0.7309626038781163,
+   "within_cache_sd": 0.014286982654379242,
+   "disjoint_blocks": 20,
+   "disjoint_block_mean": 0.7627094875346261,
+   "disjoint_block_sd": 0.011960934875155194,
+   "spearman_scores_a_vs_b": 0.5834714869111981
+  },
+  "20": {
+   "auroc_seed_a": 0.8020221606648199,
+   "auroc_seed_b": 0.7774238227146815,
+   "within_cache_sd": 0.008583505709049638,
+   "disjoint_blocks": 10,
+   "disjoint_block_mean": 0.7989605263157895,
+   "disjoint_block_sd": 0.010364322704716041,
+   "spearman_scores_a_vs_b": 0.7416741408923201
+  },
+  "40": {
+   "auroc_seed_a": 0.8193559556786704,
+   "auroc_seed_b": 0.8180886426592798,
+   "within_cache_sd": 0.0068232079317772625,
+   "disjoint_blocks": 4,
+   "disjoint_block_mean": 0.8226506232686981,
+   "disjoint_block_sd": 0.004845291523868699,
+   "spearman_scores_a_vs_b": 0.8483689603996799
+  },
+  "70": {
+   "auroc_seed_a": 0.840567867036011,
+   "auroc_seed_b": 0.8339127423822714,
+   "within_cache_sd": 0.0028141056133216113,
+   "disjoint_blocks": 2,
+   "disjoint_block_mean": 0.8372403047091412,
+   "disjoint_block_sd": 0.004705883772301067,
+   "spearman_scores_a_vs_b": 0.9066253303944888
+  },
+  "100": {
+   "auroc_seed_a": 0.8479639889196676,
+   "auroc_seed_b": 0.8448753462603878,
+   "within_cache_sd": 0.0,
+   "disjoint_blocks": 2,
+   "disjoint_block_mean": 0.8464196675900277,
+   "disjoint_block_sd": 0.002184000169038778,
+   "spearman_scores_a_vs_b": 0.9374748334325189
+  }
+ },
+ "policy_precision_split": "eval",
+ "policy_precision_vs_independent_seed": {
+  "10": {
+   "uniform": 0.5548061883768719,
+   "random": 1.2067426762078488,
+   "influence": 0.4256174828880657,
+   "influence_pooled": 0.3843813430615634,
+   "variability": 0.6751665358212963
+  },
+  "20": {
+   "uniform": 0.31675866974079864,
+   "random": 0.8284846680037923,
+   "influence": 0.22843119085514813,
+   "influence_pooled": 0.21658914139837243,
+   "variability": 0.35681541489544005
+  },
+  "40": {
+   "uniform": 0.18247695440071374,
+   "random": 0.5696561245326575,
+   "influence": 0.13698714403192525,
+   "influence_pooled": 0.13205080535132632,
+   "variability": 0.19653743768258256
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "mimir-wiki7": {
+  "max_abs_diff_L": {
+   "none": 7.181203321109933,
+   "nonmember": 13.43332232843386,
+   "member": 8.87941580725601
+  },
+  "median_abs_diff_L": {
+   "none": 0.9323678551118064,
+   "nonmember": 1.267155794394057,
+   "member": 0.957611519490456
+  },
+  "median_abs_Lnm_minus_Lm": 3.4920431709451805,
+  "median_abs_L0": 603.6446127031204,
+  "pearson_numerator": 0.8544562907977302,
+  "spearman_contrast": 0.8338255433021732
+ },
+ "mimir-pmc7": {
+  "max_abs_diff_L": {
+   "none": 7.529189364732133,
+   "nonmember": 13.196160204301123,
+   "member": 14.038709145832286
+  },
+  "median_abs_diff_L": {
+   "none": 1.2129169430818365,
+   "nonmember": 1.6319736442817998,
+   "member": 2.3283498286832582
+  },
+  "median_abs_Lnm_minus_Lm": 9.91157172172825,
+  "median_abs_L0": 645.4201455045416,
+  "pearson_numerator": 0.9290275524284564,
+  "spearman_contrast": 0.9151752127008509
+ },
+ "mc_relative_prefix_effects": {
+  "WikiMIA-32, Pythia-2.8B": {
+   "median_rel_shift_nonmember_prefix": 0.05291786844085741,
+   "median_rel_contrast_numerator": 0.0514677904316382
+  },
+  "MIMIR Wikipedia": {
+   "median_rel_shift_nonmember_prefix": 0.009898822864942225,
+   "median_rel_contrast_numerator": 0.007387867034920295
+  },
+  "MIMIR PubMed": {
+   "median_rel_shift_nonmember_prefix": 0.025829944870139867,
+   "median_rel_contrast_numerator": 0.010573451525847776
+  }
+ }
+}

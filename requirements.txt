@@ -1,0 +1,9 @@
+# Everything: manifests, featurization, analyses, figures and tests. Python 3.12.
+-r requirements-gpu.txt
+datasets==2.21.0
+matplotlib==3.11.2
+nltk==3.10.4
+pytest==9.2.0
+scikit-learn==1.9.1
+scipy==1.18.1
+sentence-transformers==5.7.0

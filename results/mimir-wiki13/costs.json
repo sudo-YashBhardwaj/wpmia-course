@@ -1,0 +1,43 @@
+{
+ "config": {
+  "commit": "7d977fed8c4ce9649816af8cd5fe36a639cbe5b2",
+  "dtype": "bfloat16",
+  "max_new_tokens": 3,
+  "model": "EleutherAI/pythia-2.8b-deduped",
+  "round_size": 10,
+  "seed": 0,
+  "temperature": 1.0,
+  "top_k": 20
+ },
+ "gpus": [
+  "NVIDIA GeForce RTX 3090"
+ ],
+ "pairs": 1500,
+ "queries": 32168100,
+ "generated_tokens": 96428997,
+ "seconds_per_text_condition_by_stage": {
+  "20": {
+   "mean_s": 2.3027606666666665,
+   "n": 1500
+  },
+  "40": {
+   "mean_s": 2.4939273333333336,
+   "n": 1500
+  },
+  "70": {
+   "mean_s": 3.435896666666667,
+   "n": 1500
+  },
+  "100": {
+   "mean_s": 3.2200166666666665,
+   "n": 1500
+  }
+ },
+ "cumulative_seconds_per_text_condition": {
+  "20": 2.3027606666666665,
+  "40": 4.796688,
+  "70": 8.232584666666666,
+  "100": 11.452601333333332
+ },
+ "gpu_hours_total": 4.771917222222223
+}
