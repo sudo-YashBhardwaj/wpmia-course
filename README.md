@@ -37,7 +37,13 @@ evidence and interpretation, and [`results/summary.md`](results/summary.md) list
    - Both CIs include chance. This is one model and one sampling seed, under an adapted
      protocol: prefix shots are cut to 100 words to fit Pythia's 2,048-token context. It
      therefore does not show that WPMIA fails on MIMIR in general.
-   - The gap is unexplained.
+   - **Verified (post hoc audit):** for Pythia-160M, every Table 16 WPMIA value equals the best
+     of the authors' 25 released τ/γ settings for its domain. All settings are scored on the
+     same evaluation records, with no calibration split. At the stated setting (τ = 0.2,
+     γ = 1), their released run averages 48.6, against 71.1 published (Figure 7).
+   - **Not established:** the same for the 2.8B values. Our data are consistent with it: γ = 1
+     stays at chance even with exact logits, while γ = 0 reaches Table 16's range. But the
+     authors released no 2.8B logs, and about 9 points of the gap remain unexplained.
 6. **Estimation vs. inference.**
    - The allocation reduced estimation error in every setting we measured: by 23–28% against
      an independent seed on WikiMIA, and by about 35% on a split-half measure on MIMIR.
@@ -66,10 +72,11 @@ public on the Hugging Face Hub. MIMIR (`iamgroot42/mimir`) is gated: accept its 
 
 Run the commands from the repository root with `.venv/bin/python` (or activate the venv).
 
-**1. Regenerate the summary and figures from the committed JSON outputs.** This runs on CPU in
+**1. Regenerate the summary and figures from the committed outputs.** This runs on CPU in
 seconds and needs nothing outside git.
 
 ```bash
+python -m experiments.mimir_audit published --out results/mimir/audit_160m.json   # Table 16 audit, 160M
 python -m experiments.summary         # results/summary.md
 python -m experiments.final_figures   # results/final/*.png
 ```
@@ -78,8 +85,9 @@ python -m experiments.final_figures   # results/final/*.png
 1.6 GB of `data/caches/<campaign>/<dir>/*.npz`, produced by step 3. The scripts embed the
 samples with MiniLM, then run every analysis. Each module's docstring gives its standalone
 command. The gray-box scores use token log-probabilities that the sampler stored during
-inference, so this step needs no model forward pass. The one exception is the MIMIR
-exact-logit diagnostic: it reads `data/diag/`, which step 3 produces on a GPU.
+inference, so this step needs no model forward pass. The exceptions are the MIMIR exact-logit
+diagnostic and the 2.8B part of the Table 16 audit: they read `data/diag/`, which step 3
+produces on a GPU.
 
 ```bash
 experiments/run_all.sh                                        # WikiMIA: p69b_s0 p69b_s1 p28b_s0

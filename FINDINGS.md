@@ -28,7 +28,12 @@ marked *post hoc* were designed after we saw earlier results.
    - With Pythia-2.8B-deduped it is at chance on both domains.
    - Loss and Min-K% match Table 16 on the same texts.
    - The frozen policy still reduces estimation error, but gives no AUROC gain.
-   - The gap to Table 16 is unexplained.
+   - **Verified (post hoc):** Table 16's Pythia-160M WPMIA values are the best of the authors'
+     25 released τ/γ settings in every domain, all scored on the same evaluation records. At
+     the stated setting (τ = 0.2, γ = 1), the authors' own released run averages 48.6, against
+     71.1 published.
+   - **Not established:** whether the same holds for the 2.8B values we compare against. Our
+     data are consistent with it, but the authors released no 2.8B logs.
 
 **Central question.** Influence-guided allocation improves estimation efficiency in every
 setting we measured. We find no convincing evidence that its membership-inference gain
@@ -220,10 +225,50 @@ sampling.
     does.
 - **Result.** The exact contrast stays between 39.4 and 55.9 in all eight configurations, and
   LL does not change.
-- **The authors' sweep.** Their MIMIR τ/γ sweep script writes every setting and selects none,
-  so we cannot tell which setting produced Table 16. Our own descriptive eval sweeps peak at
-  56.0 and 65.5, both at γ = 0.
-- We report the discrepancy without claiming to know its cause.
+
+**Audit of Table 16's WPMIA values** (post hoc, 2026-12-07). Code: `experiments/mimir_audit.py`.
+Outputs: `results/mimir/audit_160m.json` and `audit_2p8b.json`. Figure 7:
+`results/final/7_mimir_160m_audit.png`.
+
+*Verified.*
+- **The authors' sweep scores every setting on the reporting set.**
+  - `upstream/scripts/run_wpmia_mimir_tau_gamma_sweep.sh` reruns the scorer for τ ∈ {0.03,
+    0.05, 0.1, 0.2, 0.5} × γ ∈ {0, 0.25, 0.5, 0.75, 1}.
+  - It reads the cached records that the default run (`run_wpmia.sh`, τ = 0.2, γ = 1) writes.
+    Both use `simmia_out/mimir/<split>/<model>/<domain>/10`.
+  - The scorer evaluates every cached record (`src/simmia/run.py:152`). These are all texts
+    except the 10 + 10 shots (`src/simmia/benchmark.py:133–144`).
+  - The code has no validation or calibration option.
+- **Every published 160M value is the sweep's best setting.**
+  - In all seven domains, Table 16's Pythia-160M WPMIA value equals the highest of the 25
+    released values for that domain (rank 1 of 25).
+  - The seven-domain average of these maxima is 71.1, the paper's average.
+- **At the stated setting, the authors' own run is near chance.**
+  - The paper states τ = 0.2 for MIMIR "without additional tuning" (App. D) and "γ = 1.0 as the
+    default contrast strength in all experiments" (Sec. 4.3).
+  - At that setting the released 160M run averages 48.6 and is below 50 in five domains.
+- **Four of the seven matching settings have γ = 0.** That drops the member-prefix contrast,
+  which the paper's Fig. 5 (WikiMIA) calls the weakest variant.
+
+*Consistent with the same explanation for 2.8B, but not established.* The authors released no
+2.8B logs, so we cannot say which setting produced the 2.8B values.
+- **Sampled estimates.** Ours show the same pattern (eval, descriptive):
+  - at the stated setting, 46.8 (Wikipedia) and 52.9 (PubMed);
+  - at the best of the same 25 settings, 56.4 and 69.2, both at τ = 0.5, γ = 0.
+- **Exact logits.** γ = 1 never exceeds 55.9 in any of the eight configurations.
+  - γ ≤ 0.5 reaches 68.9 (Wikipedia) and 79.9 (PubMed), the range of Table 16's 65.7 and 77.9.
+  - The configuration closest to the author code (full shots, non-deduped model) gives 68.8 and
+    77.4 at γ = 0.
+
+*Not explained.* Our best sampled setting stays about 9 points below Table 16 in both domains.
+- **Visible contributors.**
+  - The 100-word shot cut: exact γ = 0 on Wikipedia gives 61.5 with cut shots and 68.6 with full
+    shots (deduped model).
+  - The sampled estimate falls below the exact one: on PubMed with cut shots, 69.2 vs. 79.9.
+- **What would close it.** The authors' 2.8B caches or a GPU rerun with full shots.
+
+Choosing the best of 25 settings per domain on the evaluation set biases AUROC upwards, so the
+selected values overstate what any fixed setting achieves.
 
 **Allocation on MIMIR** (eval set, frozen policy, equal budgets).
 - **Influence − uniform AUROC.**
@@ -274,7 +319,8 @@ sampling.
   - We ran one model, one sampling seed and 250 pairs per domain.
   - We used 100-word shots, because the paper's full prefixes do not fit Pythia's context.
     Table 16 is therefore context for our results, not a like-for-like target.
-  - The gap to its WPMIA values remains unexplained.
+  - For 160M, Table 16's WPMIA values are the best of the released τ/γ grid (Section 5). For
+    2.8B, without the authors' logs, the gap is only partly explained.
 
 ## 7. Configurations and provenance
 
@@ -285,6 +331,6 @@ sampling.
 | WikiMIA manifest | `manifests/wikimia32.json` (`wpmia/manifest.py`; dev 35 pairs, seed 20261204) |
 | MIMIR manifests | `iamgroot42/mimir` @ `02500d3`; built by `wpmia/mimir.py`; selection and checksums in `manifests/*.lock.json` (texts are gated, not in git) |
 | Sampler | `wpmia/sampler.py`; seeds 0 and 1. Tests check that greedy decoding equals `generate`, the sampling distributions and resuming. |
-| Analyses | `experiments/*.py`, run by `experiments/run_all.sh` (WikiMIA) and `experiments/run_mimir.sh` (MIMIR). Post hoc: `shift`, `confounding`, `adaptive_check`, `exact_contrast`, `external_diag`, `contrast_numerics` |
+| Analyses | `experiments/*.py`, run by `experiments/run_all.sh` (WikiMIA) and `experiments/run_mimir.sh` (MIMIR). Post hoc: `shift`, `confounding`, `adaptive_check`, `exact_contrast`, `external_diag`, `contrast_numerics`, `mimir_audit` |
 | Results | `results/<campaign>/…/*.json`, `results/summary.md`, `results/final/*.png` |
 | Compute | All on RTX 3090s. Measured from the timings stored in the caches: WikiMIA 1.83 + 1.86 GPU-h (6.9B) and 0.90 GPU-h (2.8B); MIMIR 11.35 GPU-h for both domains and 2.44 GPU-h of new sampling for the filter check. Estimated from job timestamps: about 0.8 GPU-h for the exact-logit diagnostic. |

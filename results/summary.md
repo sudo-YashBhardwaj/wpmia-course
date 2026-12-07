@@ -316,3 +316,37 @@ Protocol (frozen before sampling): ngram_7_0.2; author split (seed 42, 10 + 10 s
 | wiki7 | full | pythia-2.8b-deduped | 3424 | 67.4 [63.1, 72.0] | 68.6 [64.0, 73.0] | 50.7 [45.6, 55.7] |
 
 *Size of the prefix effect and numerical fragility of the contrast.* Median |L_nm − L_m| / |L_0| (MC, M = 100): WikiMIA-32, Pythia-2.8B 5.15%, MIMIR Wikipedia 0.74%, MIMIR PubMed 1.06%. Two exact computations of the same token sequences (sampler path vs. one full forward pass, both bf16) differ by a median of 1.3 / 1.6 nats per summed log-likelihood (Wikipedia / PubMed, non-member prefix), against a median |L_nm − L_m| of 3.5 / 9.9 nats; their per-text contrasts agree at Spearman 0.83 / 0.92.
+
+## Post hoc audit of Table 16's WPMIA values (MIMIR)
+
+*Verified, Pythia-160M.* Table 16's WPMIA row against the authors' released τ/γ sweep (`upstream/logs/wpmia/mimir_ngram_7_0.2_pythia-160m_wpmia_sweep.csv`). The author code scores all 25 settings on the same cached evaluation records, with no calibration split.
+
+| domain | Table 16 | best of the 25 settings | rank of the published value | stated setting (τ 0.2, γ 1) |
+|---|---|---|---|---|
+| wikipedia_(en) | 62.4 | 62.4 (τ 0.5, γ 0.25 or τ 0.5, γ 0.5) | 1 / 25 | 57.2 |
+| github | 87.4 | 87.4 (τ 0.03, γ 0) | 1 / 25 | 38.1 |
+| pile_cc | 52.6 | 52.6 (τ 0.5, γ 0) | 1 / 25 | 45.7 |
+| pubmed_central | 74.5 | 74.5 (τ 0.5, γ 0) | 1 / 25 | 42.1 |
+| arxiv | 74.4 | 74.4 (τ 0.5, γ 0.5) | 1 / 25 | 67.3 |
+| dm_mathematics | 91.6 | 91.6 (τ 0.03, γ 0.75) | 1 / 25 | 45.4 |
+| hackernews | 54.7 | 54.7 (τ 0.03, γ 0) | 1 / 25 | 44.6 |
+| average | 71.1 | 71.1 |  | 48.6 |
+
+*Descriptive, Pythia-2.8B-deduped (no author logs for this model).* The same 25 settings on our sampled estimates (eval, M = 100, 100-word shots), then the γ grid of the exact-logit diagnostic.
+
+|  | Wikipedia | PubMed Central | Wikipedia 13-gram/0.8 |
+|---|---|---|---|
+| Table 16, WPMIA 2.8B | 65.7 | 77.9 | – |
+| MC, stated setting (τ 0.2, γ 1) | 46.8 | 52.9 | 51.0 |
+| MC, best of the 25 settings | 56.4 (τ 0.5, γ 0) | 69.2 (τ 0.5, γ 0) | 53.4 (τ 0.03, γ 1) |
+
+| domain | shots | model | γ = 0 | γ = 0.25 | γ = 0.5 | γ = 0.75 | γ = 1 |
+|---|---|---|---|---|---|---|---|
+| pmc7 | cut | pythia-2.8b | 79.7 | 79.0 | 75.4 | 67.0 | 55.9 |
+| pmc7 | cut | pythia-2.8b-deduped | 79.9 | 78.9 | 74.2 | 65.4 | 55.8 |
+| pmc7 | full | pythia-2.8b | 77.4 | 77.6 | 77.6 | 73.7 | 39.4 |
+| pmc7 | full | pythia-2.8b-deduped | 77.5 | 77.8 | 78.0 | 74.5 | 42.3 |
+| wiki7 | cut | pythia-2.8b | 59.0 | 57.5 | 54.9 | 49.9 | 43.9 |
+| wiki7 | cut | pythia-2.8b-deduped | 61.5 | 60.6 | 59.0 | 54.5 | 47.6 |
+| wiki7 | full | pythia-2.8b | 68.8 | 68.9 | 68.8 | 67.1 | 49.4 |
+| wiki7 | full | pythia-2.8b-deduped | 68.6 | 68.7 | 68.5 | 67.1 | 50.7 |

@@ -1,4 +1,4 @@
-"""The six presentation figures, from the JSON outputs only (results/final/*.png).
+"""The presentation figures, from the JSON outputs only (results/final/*.png).
 
 1. published_vs_reproduced  Table 3 / Table 4 cells: paper vs ours (bootstrap 95% CI).
 2. budget_truncation        valid random M-subsets vs the authors' frequency-sorted truncation.
@@ -6,6 +6,7 @@
 4. allocation_gain          influence − uniform AUROC (paired 95% CI) across every setting.
 5. temporal_confounding     years by class; date-only baselines vs WPMIA.
 6. mimir                    MIMIR: every score at M = 100 with CIs vs Table 16; date-only control.
+7. mimir_160m_audit         Table 16's 160M WPMIA values vs the authors' released run at the stated setting.
 
     python -m experiments.final_figures
 """
@@ -240,6 +241,49 @@ def fig_mimir(ext):
     save(fig, "6_mimir")
 
 
+def fig_audit(au):
+    """Pythia-160M, per MIMIR domain: Table 16's WPMIA value against the authors' released run at the paper's
+    stated setting (τ = 0.2, γ = 1); right: the released setting that equals the published value."""
+    names = {"wikipedia_(en)": "Wikipedia", "github": "GitHub", "pile_cc": "Pile-CC", "pubmed_central": "PubMed Central",
+             "arxiv": "ArXiv", "dm_mathematics": "DM Mathematics", "hackernews": "HackerNews"}
+    doms = au["domains"]
+    def settings(keys):  # "tau=0.5,gamma=0.25", "tau=0.5,gamma=0.5" -> "τ 0.5, γ 0.25 / 0.5"
+        by_tau = {}
+        for k in keys:
+            t, g = (x.split("=")[1] for x in k.split(","))
+            by_tau.setdefault(t, []).append(g)
+        return "; ".join(f"τ {t}, γ {' / '.join(g)}" for t, g in by_tau.items())
+
+    rows = [(names[d], v["published"], v["default"], settings(v["published_settings"])) for d, v in doms.items()]
+    rows.append(("Average", au["average"]["published"], au["average"]["default"], ""))
+    y = np.r_[np.arange(len(rows) - 1, 0, -1) + 0.4, 0]
+    fig, ax = plt.subplots(figsize=(7.4, 4.0))
+    for yi, (_, pub, dflt, s) in zip(y, rows):
+        ax.plot([dflt, pub], [yi, yi], color="#c8c8c8", lw=1.6, zorder=1)
+        ax.plot(dflt, yi, "o", color=C[1], ms=7, mec="white", mew=1.0, zorder=2)
+        ax.plot(pub, yi, "D", mfc="white", mec="#222", ms=7, mew=1.3, zorder=3)
+        ax.text(101, yi, s, va="center", fontsize=7.5, color="#555")
+    ax.text(101, y[0] + 0.55, "setting that gives it", va="bottom", fontsize=7.5, color="#555", style="italic")
+    ax.axvline(50, color=GRAY, lw=0.8, ls=":")
+    ax.axhline(0.7, color="#e6e6e6", lw=0.8)
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=8.5)
+    ax.get_yticklabels()[-1].set_fontweight("bold")
+    style(ax, "AUROC (%), Pythia-160M, MIMIR 7-gram/0.2", "")
+    ax.grid(False, axis="y")
+    ax.set_xlim(30, 100)
+    ax.set_ylim(-0.6, y[0] + 0.6)
+    ax.plot([], [], "D", mfc="white", mec="#222", ms=7, mew=1.3, ls="none",
+            label="published (Table 16) = best of the 25 released τ/γ settings")
+    ax.plot([], [], "o", color=C[1], ms=7, mec="white", ls="none",
+            label="authors' released run at the stated setting (τ = 0.2, γ = 1)")
+    ax.plot([], [], color=GRAY, lw=0.8, ls=":", label="chance")
+    ax.legend(fontsize=7.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1)
+    ax.set_title("Pythia-160M on MIMIR: every published WPMIA value is the best of the 25 released τ/γ settings.\n"
+                 f"At the stated setting the authors' released run averages {au['average']['default']:.1f} "
+                 f"(published: {au['average']['published']:.1f}).", fontsize=9, loc="left", pad=16)
+    save(fig, "7_mimir_160m_audit")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     p0s = {c: j(f"{c}/p0/p0.json") for c in WIKI if j(f"{c}/p0/p0.json")}
@@ -251,6 +295,9 @@ def main():
     ext = j("mimir/external.json")
     if ext:
         fig_mimir(ext)
+    au = j("mimir/audit_160m.json")
+    if au:
+        fig_audit(au)
     print("figures:", sorted(p.name for p in OUT.glob("*.png")))
 
 

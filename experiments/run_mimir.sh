@@ -25,4 +25,5 @@ $PY -m experiments.external --domains $(ls -d results/mimir-* | xargs -n1 basena
 if compgen -G "data/diag/*.json" > /dev/null; then
   $PY -m experiments.external_diag --inputs data/diag/*.json --out results/mimir/diag.json
   $PY -m experiments.contrast_numerics --out results/mimir/contrast_numerics.json
+  $PY -m experiments.mimir_audit grid --out results/mimir/audit_2p8b.json  # post hoc Table 16 audit
 fi

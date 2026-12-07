@@ -170,6 +170,42 @@ def mimir_sections():
     return md
 
 
+def setting(k):
+    return k.replace("tau=", "τ ").replace(",gamma=", ", γ ")
+
+
+def audit_sections():
+    pub, grid = j("mimir/audit_160m.json"), j("mimir/audit_2p8b.json")
+    if not pub:
+        return []
+    md = ["## Post hoc audit of Table 16's WPMIA values (MIMIR)\n",
+          "*Verified, Pythia-160M.* Table 16's WPMIA row against the authors' released τ/γ sweep "
+          f"(`{pub['source']}`). The author code scores all 25 settings on the same cached evaluation records, with "
+          "no calibration split.\n"]
+    rows = [[d, f"{v['published']:.1f}", f"{v['best']:.1f} ({' or '.join(setting(s) for s in v['best_settings'])})",
+             f"{v['published_rank']} / 25", f"{v['default']:.1f}"] for d, v in pub["domains"].items()]
+    a = pub["average"]
+    rows.append(["average", f"{a['published']:.1f}", f"{a['best']:.1f}", "", f"{a['default']:.1f}"])
+    md.append(table(["domain", "Table 16", "best of the 25 settings", "rank of the published value",
+                     f"stated setting ({setting(pub['stated_setting'])})"], rows))
+    if grid:
+        names = {"mimir-wiki7": "Wikipedia", "mimir-pmc7": "PubMed Central", "mimir-wiki13": "Wikipedia 13-gram/0.8"}
+        mc = grid["mc_grid"]
+        md.append("*Descriptive, Pythia-2.8B-deduped (no author logs for this model).* The same 25 settings on our "
+                  "sampled estimates (eval, M = 100, 100-word shots), then the γ grid of the exact-logit diagnostic.\n")
+        rows = [["Table 16, WPMIA 2.8B"] + [str(mc[d]["table16_wpmia_2p8b"] or "–") for d in mc],
+                [f"MC, stated setting ({setting(grid['stated_setting'])})"] + [f"{mc[d]['default']:.1f}" for d in mc],
+                ["MC, best of the 25 settings"] + [f"{mc[d]['best']:.1f} ({' or '.join(setting(s) for s in mc[d]['best_settings'])})"
+                                                    for d in mc]]
+        md.append(table(["", *[names[d] for d in mc]], rows))
+        ex = grid["exact_gamma"]
+        gs = list(next(iter(ex.values())))
+        rows = [[k.split("|")[0].replace("mimir-", ""), k.split("|")[1], k.split("|")[2]] + [f"{v[g]:.1f}" for g in gs]
+                for k, v in sorted(ex.items())]
+        md.append(table(["domain", "shots", "model", *[g.replace("gamma=", "γ = ") for g in gs]], rows))
+    return md
+
+
 def main():
     camps = {c: name for c, name in CAMPAIGNS.items() if j(f"{c}/p0/p0.json")}
     md = ["# WPMIA query-efficiency study: summary of results\n",
@@ -283,7 +319,7 @@ def main():
     if rows:
         md.append("## Measured sampling cost (wall-clock GPU time, all 760 × 3 conditions)\n")
         md.append(table(["campaign", "GPU-h", "queries", "generated tokens", "cumulative s per (text, condition)", "GPU"], rows))
-    md += post_hoc_sections(camps) + mimir_sections()
+    md += post_hoc_sections(camps) + mimir_sections() + audit_sections()
     (R / "summary.md").write_text("\n".join(md))
     print(f"wrote {R / 'summary.md'}")
 

@@ -80,7 +80,7 @@ is the synthesis. Newest entries go at the end of each section.
 | top-k = 20 | sampling distribution truncated, not stated in the paper | undocumented choice; kept |
 | Word positions | NLTK tokens with whitespace attached; first word never scored; punctuation positions scored | undocumented; kept |
 | Resume | appends JSON lines non-atomically; a truncated last line breaks reload | genuine bug; our writes are atomic |
-| Released sweeps (`upstream/logs/wpmia/`) | WikiMIA (Table 1) matches τ=0.2, γ=1. WikiMIA-25: Pythia-6.9B (89.0) and Qwen3-8B (65.9) match τ=0.2, γ=1, although Table 10 states τ=0.1; Claude-Haiku (66.3) matches τ=0.03, γ=0.9, the best of 64 completed grid points on the evaluation set; GPT-5's 91.0 is not among the 41 completed GPT-5 points (max 85.6). No script for Table 11 (81.25 at M=20, vs. about 72 in Table 13) | provenance questions; outside our experiments |
+| Released sweeps (`upstream/logs/wpmia/`) | WikiMIA (Table 1) matches τ=0.2, γ=1. WikiMIA-25: Pythia-6.9B (89.0) and Qwen3-8B (65.9) match τ=0.2, γ=1, although Table 10 states τ=0.1; Claude-Haiku (66.3) matches τ=0.03, γ=0.9, the best of 64 completed grid points on the evaluation set; GPT-5's 91.0 is not among the 41 completed GPT-5 points (max 85.6). MIMIR, Pythia-160M: every Table 16 WPMIA value is the best of the domain's 25 τ/γ points (τ=0.2, γ=1 averages 48.6 vs. 71.1; see 2026-12-07). No script for Table 11 (81.25 at M=20, vs. about 72 in Table 13) | provenance questions; outside our experiments |
 
 ## Sampling runs
 
@@ -541,3 +541,40 @@ without WikiMIA's temporal shortcut?
   Δ +0.8 / +0.3 / +0.3 (n.s.); relative MSE 1.78 → 1.16 at M = 20. With the members fixed,
   the non-member filter alone moves Loss from 68.6 to 49.9. New sampling: 2.44 GPU-h. The
   superseded partial copy of shard 0 was moved out of the cache directory before featurizing.
+
+### Post hoc audit of Table 16's WPMIA values, 2026-12-07 (`experiments/mimir_audit.py`; no GPU, no new sampling)
+
+- **Trigger.** Our 2.8B MIMIR results at τ = 0.2, γ = 1 are at chance. The authors' released
+  Pythia-160M MIMIR sweep (`upstream/logs/wpmia/mimir_ngram_7_0.2_pythia-160m_wpmia_sweep.csv`)
+  is at chance there too.
+- **Reporting set (verified in the code).**
+  - The sweep script reruns `simmia.benchmark` on the default run's cache:
+    `simmia_out/mimir/<split>/<model>/<domain>/10` (`run.py:85`, `run_wpmia.sh:100`, sweep
+    script lines 25 and 383).
+  - It sweeps the 25 settings τ ∈ {0.03, 0.05, 0.1, 0.2, 0.5} × γ ∈ {0, …, 1}.
+  - Each setting is scored on all cached records (`run.py:152`), that is every text except the
+    10 + 10 shots (`benchmark.py:133–144`).
+  - `options.py` has no validation or calibration option.
+  - The CSV has 175 rows, all `ok`: 25 distinct settings per domain, one cache per domain.
+- **160M (verified).**
+  - Each of the seven Table 16 WPMIA values equals the domain's best of the 25 settings (rank 1).
+    The matching settings:
+    - Wikipedia: τ 0.5, γ 0.25 or 0.5;
+    - GitHub and HackerNews: τ 0.03, γ 0;
+    - Pile-CC and PubMed: τ 0.5, γ 0;
+    - ArXiv: τ 0.5, γ 0.5;
+    - DM Mathematics: τ 0.03, γ 0.75.
+  - At τ 0.2, γ 1 the average is 48.6 vs. 71.1 published.
+- **2.8B (hypothesis only; no author logs).**
+  - Our MC grid on eval peaks at τ 0.5, γ 0: 56.4 (Wikipedia) and 69.2 (PubMed).
+  - At γ = 1, exact logits never exceed 55.9; at γ ≤ 0.5 they reach 68.9 and 79.9.
+  - A gap of about 9 points to Table 16 remains unexplained (see `FINDINGS.md` §5).
+- **Checks.**
+  - An independent re-implementation of the MC grid (raw cosine arrays plus sklearn, without our
+    scoring code) agrees exactly. Its τ = 0.2 row equals the stored γ sweep.
+  - Exact-logit AUROCs recomputed from `data/diag/*.json` equal `results/mimir/diag.json`.
+- **Paper statements checked.**
+  - τ = 0.2 "across the MIMIR domains without additional tuning" (App. D).
+  - "γ = 1.0 as the default contrast strength in all experiments" (Sec. 4.3).
+- **Outputs.** `results/mimir/audit_160m.json` (needs only git), `results/mimir/audit_2p8b.json`
+  (needs the caches and `data/diag`), and Figure 7.
